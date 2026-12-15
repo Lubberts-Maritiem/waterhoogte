@@ -1,6 +1,6 @@
 # Waterhoogte Nederland
 
-Mobielvriendelijke viewer voor het getij in heel Nederland: typ een plaats, postcode of adres (of gebruik je
+Mobielvriendelijke viewer voor het getij in heel Nederland: typ een plaatsnaam (of gebruik je
 huidige locatie) en het dichtstbijzijnde van 84 getijstations van Rijkswaterstaat wordt automatisch gekozen.
 Per station: meting, verwachting van Rijkswaterstaat en astronomisch getij, met een tijdschuif die op iOS én Android werkt.
 
@@ -13,7 +13,7 @@ Waddenzee-overzicht van die site zit hier ook in, op `/waddenzee`.
 
 | Bestand | Wat |
 |---|---|
-| `index.html` | Hoofdpagina. Zoekt locaties via de [PDOK Locatieserver](https://www.pdok.nl/pdok-locatieserver) (werkt direct vanuit de browser, geen sleutel nodig), kiest het dichtstbijzijnde station uit `stations.js` en haalt de data per station op via `api/data?code=...`. Toont ook de 6 stations in de buurt. |
+| `index.html` | Hoofdpagina. Zoekt woonplaatsen (geen straten, adressen of postcodes) via de [PDOK Locatieserver](https://www.pdok.nl/pdok-locatieserver) (werkt direct vanuit de browser, geen sleutel nodig), kiest het dichtstbijzijnde station uit `stations.js` en haalt de data per station op via `api/data?code=...`. Toont ook de 6 stations in de buurt. |
 | `stations.js` | De 84 getijstations met coördinaten en RWsOS-code. Gedeeld door `index.html` en `api/data.js`. |
 | `waddenzee.html` | Waddenzee-overzicht op `/waddenzee`: 16 vaste locaties met hun waarden naast elkaar. Haalt data op via `api/data`. |
 | `chart.html` | Grafiekweergave zoals de RWsOS-viewer voor de 16 Waddenzee-locaties, op `/chart`. Instellingen via de link: `/chart?loc=terschelling-west&theme=light`. |

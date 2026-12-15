@@ -121,8 +121,8 @@
   </div>
 
   <form class="search" id="form" role="search" autocomplete="off">
-    <input id="q" type="search" enterkeyhint="search" placeholder="Plaats, postcode of adres"
-      aria-label="Zoek een locatie in Nederland" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
+    <input id="q" type="search" enterkeyhint="search" placeholder="Plaatsnaam"
+      aria-label="Zoek een plaats in Nederland" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
     <button class="gps" id="gps" type="button" aria-label="Gebruik mijn locatie" title="Gebruik mijn locatie">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
     </button>
@@ -132,7 +132,7 @@
 
   <div class="empty" id="empty">
     <b>Waar wil je het getij weten?</b><br>
-    Typ een plaats, postcode of adres, of tik op het richtpunt om je huidige locatie te gebruiken.
+    Typ een plaatsnaam, of tik op het richtpunt om je huidige locatie te gebruiken.
     Het dichtstbijzijnde getijstation van Rijkswaterstaat wordt automatisch gekozen.
     <div><label class="picker"><select id="pick0" aria-label="Of kies zelf een station"></select></label></div>
   </div>
@@ -451,15 +451,15 @@ function usePlace(p) {
 // ---------- Zoeken via PDOK Locatieserver ----------
 const sugg = $('sugg'), q = $('q');
 let items = [], active = -1, typeT, reqN = 0;
-const TYPES = { woonplaats: 'plaats', postcode: 'postcode', adres: 'adres', weg: 'straat' };
-const FQ = 'fq=type:(woonplaats OR postcode OR adres OR weg)';
+// Alleen woonplaatsen, geen straten, adressen of postcodes.
+const FQ = 'fq=type:woonplaats';
 const FL = 'fl=id,type,weergavenaam,centroide_ll,woonplaatsnaam,woonplaatscode,postcode,straatnaam,huis_nlt';
 
 function closeSugg() { sugg.hidden = true; q.setAttribute('aria-expanded', 'false'); active = -1; }
 function renderSugg() {
   if (!items.length) { closeSugg(); return; }
   sugg.innerHTML = items.map((it, i) => `<li role="option" id="o${i}" data-i="${i}" aria-selected="${i === active}">` +
-    `<span>${esc(it.weergavenaam)}</span><span class="t">${TYPES[it.type] || it.type}</span></li>`).join('');
+    `<span>${esc(it.weergavenaam)}</span></li>`).join('');
   sugg.hidden = false; q.setAttribute('aria-expanded', 'true');
   if (active >= 0) q.setAttribute('aria-activedescendant', 'o' + active); else q.removeAttribute('aria-activedescendant');
 }
@@ -522,9 +522,9 @@ async function searchFree(text) {
   }
   $('msg').classList.remove('err'); $('msg').textContent = 'Zoeken…';
   try {
-    const d = await fetch(`${PDOK}/free?rows=1&${FL}&${FQ}&bq=type:woonplaats^2&q=${encodeURIComponent(text)}`).then(r => r.json());
+    const d = await fetch(`${PDOK}/free?rows=1&${FL}&${FQ}&q=${encodeURIComponent(text)}`).then(r => r.json());
     const doc = d.response.docs[0];
-    if (!doc || !doc.centroide_ll) return fail(`Geen locatie gevonden voor "${text}". Probeer een plaatsnaam of postcode.`);
+    if (!doc || !doc.centroide_ll) return fail(`Geen plaats gevonden voor "${text}". Controleer de plaatsnaam.`);
     usePlace(await placeFromDoc(doc, text.trim()));
   } catch (_) { fail('Zoeken lukt nu niet. Controleer je internetverbinding.'); }
 }
